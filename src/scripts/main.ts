@@ -185,7 +185,20 @@ function initProjects() {
   const fromHash = cards.find((c) => `#${c.id}` === decodeURIComponent(location.hash));
   if (fromHash) {
     apply(fromHash);
-    requestAnimationFrame(() => fromHash.scrollIntoView({ block: 'start' }));
+    // Место считаем по offsetTop: он не учитывает сдвиг от анимации появления (data-reveal),
+    // иначе карточка после окончания анимации уезжает под шапку.
+    const jump = () => {
+      let y = 0;
+      for (let n: HTMLElement | null = fromHash; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+      y -= parseFloat(getComputedStyle(fromHash).scrollMarginTop) || 0;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+      return window.scrollY;
+    };
+    requestAnimationFrame(() => {
+      const at = jump();
+      // Шрифт мог догрузиться и сдвинуть страницу — поправляем, если человек ещё не прокручивал сам.
+      document.fonts?.ready.then(() => Math.abs(window.scrollY - at) < 2 && jump());
+    });
   }
 
   cards.forEach((card) =>
