@@ -108,21 +108,168 @@ function updateHeader() {
   document.querySelector('[data-header]')?.classList.toggle('scrolled', window.scrollY > 8);
 }
 
-/** Фильтр проектов по технологии. */
-function initFilters() {
-  const bar = document.querySelector<HTMLElement>('[data-filters]');
-  if (!bar) return;
-  const cards = document.querySelectorAll<HTMLElement>('[data-stack]');
-  bar.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-filter]');
-    if (!btn) return;
-    bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    const f = btn.dataset.filter!;
-    cards.forEach((c) => {
-      const show = f === '*' || c.dataset.stack!.split('|').includes(f);
-      c.classList.toggle('is-hidden', !show);
+/**
+ * Раскрывающиеся карточки проектов (страница «Проекты»).
+ * Открытая карточка растягивается на всю ширину ряда и встаёт в начало
+ * своего ряда (через CSS order), остальные плавно сдвигаются.
+ * Плавность даёт View Transitions API; без него — мгновенно, но с
+ * анимацией появления подробностей.
+ */
+function initProjects() {
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-project]')];
+  if (!cards.length) return;
+  const cells = cards.map((c) => c.parentElement as HTMLElement);
+  let current: HTMLElement | null = null;
+
+  const resetOrder = () => cells.forEach((cell, i) => (cell.style.order = String(i * 10)));
+
+  const setOpen = (card: HTMLElement, open: boolean) => {
+    card.classList.toggle('open', open);
+    card.parentElement!.classList.toggle('open', open);
+    card.querySelector('.project-btn')?.setAttribute('aria-expanded', String(open));
+    const details = card.querySelector<HTMLElement>('.details');
+    if (details) details.hidden = !open;
+  };
+
+  /** Индекс первой карточки в том же ряду (при всех закрытых карточках). */
+  const rowStart = (idx: number) => {
+    const top = cells[idx].offsetTop;
+    let s = idx;
+    while (s > 0 && cells[s - 1].offsetTop === top) s--;
+    return s;
+  };
+
+  const apply = (next: HTMLElement | null) => {
+    if (current) setOpen(current, false);
+    resetOrder();
+    if (next) {
+      const idx = cards.indexOf(next);
+      cells[idx].style.order = String(rowStart(idx) * 10 - 5);
+      setOpen(next, true);
+    }
+    current = next;
+  };
+
+  const reveal = (card: HTMLElement | null) => {
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const headerH = 80;
+    if (r.top < headerH || r.bottom > window.innerHeight) {
+      card.scrollIntoView({
+        block: r.height > window.innerHeight - headerH ? 'start' : 'nearest',
+        behavior: reduceMotion() ? 'auto' : 'smooth',
+      });
+    }
+  };
+
+  let busy = false;
+  const toggle = (card: HTMLElement) => {
+    if (busy) return;
+    const next = current === card ? null : card;
+    if (!document.startViewTransition || reduceMotion()) {
+      apply(next);
+      reveal(next);
+      return;
+    }
+    busy = true;
+    const vt = document.startViewTransition(() => apply(next));
+    vt.finished.finally(() => {
+      busy = false;
+      reveal(next);
     });
-  });
+  };
+
+  resetOrder();
+
+  // Пришли по ссылке вида projects/#p-roompdf (например, со «Сотрудничества») — сразу раскрываем карточку.
+  const fromHash = cards.find((c) => `#${c.id}` === decodeURIComponent(location.hash));
+  if (fromHash) {
+    apply(fromHash);
+    requestAnimationFrame(() => fromHash.scrollIntoView({ block: 'start' }));
+  }
+
+  cards.forEach((card) =>
+    card.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('a')) return; // ссылки внутри карточки работают как обычно
+      // внутри открытых подробностей клик не сворачивает (можно спокойно читать и выделять текст)
+      if (card.classList.contains('open') && target.closest('.details')) return;
+      if (window.getSelection()?.toString()) return;
+      toggle(card);
+    }),
+  );
+
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'Escape' || !current) return;
+      const btn = current.querySelector<HTMLButtonElement>('.project-btn');
+      toggle(current);
+      btn?.focus();
+    },
+    { signal: pageAbort.signal },
+  );
+
+  // При смене ширины окна (меняется число колонок) пересчитываем место открытой карточки.
+  let resizeTimer = 0;
+  window.addEventListener(
+    'resize',
+    () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => current && apply(current), 150);
+    },
+    { signal: pageAbort.signal },
+  );
+}
+
+/**
+ * Мягкое пятно света за курсором во всём окне (элемент .cursor-glow в BaseLayout).
+ * Только для мыши: на телефонах и планшетах курсора нет.
+ */
+let glowStarted = false;
+function initCursorGlow() {
+  if (glowStarted || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  glowStarted = true;
+  const glow = () => document.querySelector<HTMLElement>('.cursor-glow');
+  let tx = 0,
+    ty = 0,
+    x = 0,
+    y = 0,
+    raf = 0,
+    visible = false;
+
+  const step = () => {
+    const k = reduceMotion() ? 1 : 0.18; // инерция: свет плавно догоняет курсор
+    x += (tx - x) * k;
+    y += (ty - y) * k;
+    const el = glow();
+    el?.style.setProperty('--cx', `${x.toFixed(1)}px`);
+    el?.style.setProperty('--cy', `${y.toFixed(1)}px`);
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(step) : 0;
+  };
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'mouse') return;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!visible) {
+        visible = true;
+        x = tx;
+        y = ty;
+      }
+      glow()?.classList.add('on');
+      if (!raf) raf = requestAnimationFrame(step);
+    },
+    { passive: true },
+  );
+  const hide = () => {
+    visible = false;
+    glow()?.classList.remove('on');
+  };
+  document.documentElement.addEventListener('mouseleave', hide);
+  window.addEventListener('blur', hide);
 }
 
 let scrollBound = false;
@@ -137,7 +284,8 @@ function init() {
   initTilt();
   initLangMenu();
   initBurger();
-  initFilters();
+  initProjects();
+  initCursorGlow();
   updateHeader();
   if (!scrollBound) {
     window.addEventListener('scroll', updateHeader, { passive: true });

@@ -44,6 +44,9 @@ const en: Dict = {
         },
       ],
     },
+    partners: {
+      title: 'Trusted by',
+    },
     uni: {
       title: 'A new beginning with new ambitions',
       subtitle: 'Muhtar Auezov University of South Kazakhstan · Since 1943',
@@ -65,12 +68,22 @@ const en: Dict = {
   },
   projects: {
     title: 'Projects',
-    lead: 'What club members build with their own hands — from learning experiments to services for real clients.',
-    all: 'All',
-    status: { active: 'In progress', done: 'Shipped', idea: 'Idea' },
-    repo: 'Code',
-    demo: 'Open',
-    note: 'These are examples for now — real projects will appear as the club grows.',
+    lead: 'What club members have built and are building for real clients — from Telegram bots to AutoCAD plugins.',
+    status: { active: 'In progress', done: 'Shipped', idea: 'Idea', updating: 'Being updated' },
+    types: {
+      bot: 'Telegram bot',
+      plugin: 'Plugin',
+      desktop: 'Desktop app',
+      web: 'Web service',
+      mobile: 'Mobile app',
+    },
+    clients: { kaznii: 'for KazNIIHimProject' },
+    links: { telegram: 'Open the bot', web: 'Open the site', github: 'Code on GitHub' },
+    more: 'Details',
+    less: 'Collapse',
+    task: 'Goal',
+    features: 'Features',
+    tools: 'Tools',
   },
   blog: {
     title: 'Blog',
@@ -82,6 +95,22 @@ const en: Dict = {
   collab: {
     title: 'Collaboration',
     lead: 'For companies looking for young developers, wanting to host student interns, or launching a project together with the club.',
+    partners: {
+      eyebrow: 'Who we have worked with',
+      projectsTitle: 'What we built for them',
+      projectsLink: 'All projects',
+      list: {
+        kaznii: {
+          name: 'KazNIIHimProject',
+          text: 'KazNIIHimProject LLP is the only chemical industry institute in Kazakhstan that takes a project all the way from scientific research and design to the launch of production. Since 1966 it has designed industrial and civil buildings, new chemical plants and environmental facilities, and modernised existing enterprises.',
+          facts: [
+            { value: '1966', label: 'year founded' },
+            { value: 'Full cycle', label: 'from research to production launch' },
+            { value: 'Chemistry', label: 'phosphorus and mining-chemical industry' },
+          ],
+        },
+      },
+    },
     offersTitle: 'What we offer',
     offers: [
       {

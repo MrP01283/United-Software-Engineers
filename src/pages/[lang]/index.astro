@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { href, asset, t, langPaths, type Lang } from '../../i18n';
-import { TELEGRAM_BOT_URL } from '../../config';
+import { TELEGRAM_BOT_URL, PARTNERS } from '../../config';
 
 export const getStaticPaths = langPaths;
 
@@ -21,9 +21,8 @@ const rowB = [...tech.slice(8), ...tech.slice(0, 8)];
 
 <BaseLayout lang={lang}>
   <!-- Первый экран -->
-  <section class="hero" data-spotlight>
+  <section class="hero">
     <div class="top-glow"></div>
-    <div class="hero-spot" aria-hidden="true"></div>
     <div class="container hero-inner">
       <h1>
         <span class="hero-title enter"><span class="outline-title" data-text="United Software Engineers">United Software Engineers</span></span>
@@ -76,6 +75,20 @@ const rowB = [...tech.slice(8), ...tech.slice(0, 8)];
           </article>
         ))}
       </div>
+
+      <!-- Нам доверяют -->
+      <div class="trusted" data-reveal>
+        <span class="trusted-label">{h.partners.title}</span>
+        <a class="trusted-logo" href={`${href(lang, 'collaboration')}#partners`}>
+          <img
+            src={asset(PARTNERS.kaznii.logo)}
+            alt={d.collab.partners.list.kaznii.name}
+            width={PARTNERS.kaznii.logoWidth}
+            height={PARTNERS.kaznii.logoHeight}
+            loading="lazy"
+          />
+        </a>
+      </div>
     </div>
   </section>
 
@@ -119,14 +132,6 @@ const rowB = [...tech.slice(8), ...tech.slice(0, 8)];
     padding-bottom: clamp(40px, 8vw, 80px);
     overflow: hidden;
     text-align: center;
-  }
-
-  .hero-spot {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(500px circle at var(--x, 50%) var(--y, -20%), rgb(var(--glow) / 0.22), transparent 60%);
-    pointer-events: none;
-    transition: opacity 0.5s;
   }
 
   .hero-inner {
@@ -303,6 +308,45 @@ const rowB = [...tech.slice(8), ...tech.slice(0, 8)];
 
   .what-grid {
     margin-top: 40px;
+  }
+
+  /* ---------- Нам доверяют ---------- */
+  .trusted {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    margin-top: clamp(56px, 8vw, 88px);
+  }
+
+  .trusted-label {
+    color: var(--text-3);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .trusted-logo {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    opacity: 0.55;
+    transition:
+      opacity 0.35s var(--ease),
+      translate 0.35s var(--ease),
+      filter 0.35s var(--ease);
+  }
+
+  .trusted-logo:hover {
+    opacity: 1;
+    translate: 0 -2px;
+    filter: drop-shadow(0 6px 24px rgb(var(--glow) / 0.9));
+  }
+
+  .trusted-logo img {
+    width: auto;
+    height: clamp(30px, 4vw, 40px);
   }
 
   /* ---------- Дуга, университет, два пути ---------- */

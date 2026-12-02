@@ -56,6 +56,7 @@ const canonical = new URL(href(lang, rest), Astro.site).toString();
         <feComposite in="grown" in2="SourceAlpha" operator="out" />
       </filter>
     </svg>
+    <div class="cursor-glow" aria-hidden="true" transition:persist="cursor-glow"></div>
     <Header lang={lang} />
     <main>
       <slot />
