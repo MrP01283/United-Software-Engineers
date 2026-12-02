@@ -20,7 +20,7 @@ const slugOf = (id: string) => id.split('/').slice(1).join('/');
   <section class="page-hero">
     <div class="top-glow"></div>
     <div class="container">
-      <h1 class="enter">{b.title}</h1>
+      <h1 class="enter"><span class="outline-title" data-text={b.title}>{b.title}</span></h1>
       <p class="enter" style="--d:120ms">{b.lead}</p>
     </div>
   </section>

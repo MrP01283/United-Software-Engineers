@@ -293,6 +293,11 @@ p {
   line-height: 1.05;
 }
 
+/* заголовки внутренних страниц: размер берётся от h1 */
+.page-hero h1 .outline-title {
+  font-size: inherit;
+}
+
 /* синий блик: залитый текст поверх, видна только полоса маски */
 .outline-title::after {
   content: attr(data-text);

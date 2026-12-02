@@ -14,7 +14,7 @@ const j = t(lang).join;
   <section class="page-hero">
     <div class="top-glow"></div>
     <div class="container">
-      <h1 class="enter">{j.title}</h1>
+      <h1 class="enter"><span class="outline-title" data-text={j.title}>{j.title}</span></h1>
       <p class="enter" style="--d:120ms">{j.lead}</p>
       <div class="enter hero-btn" style="--d:240ms">
         <a class="btn btn--primary" href={TELEGRAM_BOT_URL} target="_blank" rel="noopener"><Icon name="telegram" />{j.ctaBtn}</a>
